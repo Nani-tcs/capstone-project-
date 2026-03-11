@@ -8,27 +8,31 @@
         body {
             font-family: Arial, sans-serif;
             margin: 20px;
-            background-color: #f4f4f4;
-            color: #333;
+            background-color: #1a1a1a; /* Dark background */
+            color: #e0e0e0; /* Light text for contrast */
         }
         .container {
             max-width: 800px;
             margin: auto;
-            background: white;
+            background: #2a2a2a; /* Slightly lighter dark background for container */
             padding: 20px;
             border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5); /* Darker shadow */
         }
         h1 {
-            color: #0056b3;
+            color: #4CAF50; /* Greenish accent for headings */
+        }
+        h2 {
+            color: #4CAF50; /* Greenish accent for subheadings */
         }
         #notes-list {
             margin-top: 20px;
-            border-top: 1px solid #eee;
+            border-top: 1px solid #444; /* Lighter border for dark theme */
             padding-top: 20px;
         }
         .note-item {
-            background: #e9ecef;
+            background: #3a3a3a; /* Darker background for individual notes */
+            color: #e0e0e0;
             margin-bottom: 10px;
             padding: 10px;
             border-radius: 5px;
@@ -38,11 +42,20 @@
             padding: 10px;
             margin-bottom: 10px;
             border-radius: 4px;
-            border: 1px solid #ddd;
+            border: 1px solid #555; /* Lighter border for inputs */
             box-sizing: border-box;
+            background-color: #3a3a3a; /* Dark background for textarea */
+            color: #e0e0e0; /* Light text for textarea */
+        }
+        input[type="datetime-local"] {
+            background-color: #3a3a3a; /* Dark background for date inputs */
+            color: #e0e0e0; /* Light text for date inputs */
+            border: 1px solid #555;
+            border-radius: 4px;
+            padding: 8px;
         }
         button {
-            background-color: #007bff;
+            background-color: #4CAF50; /* Greenish button */
             color: white;
             padding: 10px 15px;
             border: none;
@@ -51,13 +64,20 @@
             font-size: 16px;
         }
         button:hover {
-            background-color: #0056b3;
+            background-color: #66BB6A; /* Lighter green on hover */
         }
         .version {
             margin-top: 20px;
             text-align: right;
             font-size: 0.8em;
-            color: #666;
+            color: #999;
+        }
+        select {
+            background-color: #3a3a3a;
+            color: #e0e0e0;
+            border: 1px solid #555;
+            border-radius: 4px;
+            padding: 8px;
         }
     </style>
 </head>
@@ -73,19 +93,11 @@
         </div>
 
         <div id="notes-list">
-            <h2>Existing Notes</h2>
+            <h2>Search Notes</h2>
             <div style="margin-bottom: 15px;">
-                Sort by:
-                <select id="sort-order" onchange="fetchNotes()">
-                    <option value="desc">Newest First</option>
-                    <option value="asc">Oldest First</option>
-                </select>
-            </div>
-            <div style="margin-bottom: 15px; border-top: 1px solid #eee; padding-top: 15px;">
-                <h3>Filter by Date/Time</h3>
                 From: <input type="datetime-local" id="start-timestamp">
                 To: <input type="datetime-local" id="end-timestamp">
-                <button onclick="fetchNotes()">Apply Filter</button>
+                <button onclick="fetchNotes()">Search</button>
             </div>
             <ul id="notes-ul">
                 <!-- Notes will be loaded here -->
@@ -93,20 +105,29 @@
         </div>
 
         <div class="version">
+            Developed by Santhosh Krishn with Gemini
             App Version: <span id="app-version">{{ app_version }}</span>
         </div>
     </div>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            fetchNotes();
+            // fetchNotes(); // Removed automatic fetch on load
+            const notesUl = document.getElementById('notes-ul');
+            notesUl.innerHTML = '<p>Please enter a date range and click Search to view notes.</p>';
         });
 
         async function fetchNotes() {
             try {
-                const sortOrder = document.getElementById('sort-order').value;
+                const sortOrder = 'desc'; 
                 const startTimestamp = document.getElementById('start-timestamp').value;
                 const endTimestamp = document.getElementById('end-timestamp').value;
+                const notesUl = document.getElementById('notes-ul');
+
+                if (!startTimestamp || !endTimestamp) {
+                    notesUl.innerHTML = '<p style="color: red;">Please provide both a start and end date/time to search for notes.</p>';
+                    return; // Do not proceed with fetching if dates are not provided
+                }
 
                 let queryString = `?sort_order=${sortOrder}`;
                 if (startTimestamp) {
@@ -118,7 +139,6 @@
 
                 const response = await fetch(`/notes${queryString}`);
                 const notes = await response.json();
-                const notesUl = document.getElementById('notes-ul');
                 notesUl.innerHTML = ''; // Clear existing notes
 
                 if (notes.length === 0) {
@@ -136,7 +156,8 @@
                     } else {
                         timestamp_display = 'No timestamp';
                     }
-                    li.innerHTML = `<strong>${timestamp_display}</strong>: ${note.content}`;
+                    const currentTimeDisplay = new Date().toLocaleString(); // Get current date and time
+                    li.innerHTML = `<strong>${timestamp_display}</strong>: ${note.content} <br><span style="font-size: 0.8em; color: #aaa;">Viewed At: ${currentTimeDisplay}</span>`;
                     notesUl.appendChild(li);
                 });
             } catch (error) {
