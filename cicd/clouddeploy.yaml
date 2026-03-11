@@ -26,6 +26,10 @@ metadata:
 description: dev environment
 run:
   location: projects/trainocat-1772526784663/locations/us-central1
+runtimeConfig:
+  cloudRun:
+    service: notes-app-dev # Name of your Cloud Run service for dev
+    region: us-central1   # Region where your Cloud Run service is deployed
 
 ---
 
@@ -36,3 +40,7 @@ metadata:
 description: prod environment
 run:
   location: projects/trainocat-1772526784663/locations/us-central1
+runtimeConfig:
+  cloudRun:
+    service: notes-app-prod # Name of your Cloud Run service for prod (adjust if different)
+    region: us-central1   # Region where your Cloud Run service is deployed
