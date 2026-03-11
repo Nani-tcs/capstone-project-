@@ -7,37 +7,5 @@ steps:
 - name: 'gcr.io/cloud-builders/docker'
   args: ['push', 'gcr.io/$PROJECT_ID/notes-app:$SHORT_SHA']
 
-# Create a release in Cloud Deploy
-- name: 'gcr.io/google-appengine/exec-wrapper'
-  args:
-  - '-i'
-  - 'gcr.io/$PROJECT_ID/notes-app:$SHORT_SHA'
-  - '-e'
-  - 'PROJECT_ID=$PROJECT_ID'
-  - '-e'
-  - 'LOCATION=us-central1'
-  - '-e'
-  - 'DELIVERY_PIPELINE=notes-app-pipeline'
-  - '-e'
-  - 'RELEASE_NAME=release-$SHORT_SHA'
-  - '-e'
-  - 'SKAFFOLD_FILE=cicd/skaffold.yaml'
-  - '--'
-  - 'gcloud'
-  - 'deploy'
-  - 'releases'
-  - 'create'
-  - 'release-$SHORT_SHA'
-  - '--delivery-pipeline=$DELIVERY_PIPELINE'
-  - '--region=$LOCATION'
-  - '--source=.'
-  - '--skaffold-file=$SKAFFOLD_FILE'
-  - '--gcs-source-staging-dir=gs://$PROJECT_ID-clouddeploy/source'
-
 images:
 - 'gcr.io/$PROJECT_ID/notes-app:$SHORT_SHA'
-
-serviceAccount: notes-app-cloudbuild@trainocat-1773203472185.iam.gserviceaccount.com
-
-options:
-  logging: CLOUD_LOGGING_ONLY
