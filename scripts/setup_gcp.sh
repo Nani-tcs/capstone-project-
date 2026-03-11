@@ -158,4 +158,4 @@ echo "   - Cloud Build configuration file: /cicd/cloudbuild.yaml"
 echo "3. The first commit will deploy to the 'dev' environment via Cloud Build and Cloud Deploy."
 echo "4. To promote to 'prod', use: gcloud deploy releases promote --delivery-pipeline=${CLOUD_DEPLOY_PIPELINE_NAME} --release=<release-name> --to-target=prod --region=${REGION}"
 echo "5. The API Gateway URL can be found using: gcloud api-gateway gateways describe ${API_GATEWAY_NAME} --location=${REGION} --project=${PROJECT_ID}"
-#HHHHHHHH
+#HHHHHHHH000000
