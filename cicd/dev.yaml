@@ -1,9 +1,9 @@
 apiVersion: serving.knative.dev/v1
 kind: Service
 metadata:
-  name: notes-app-prod
+  name: notes-app-dev
 spec:
   template:
     spec:
       containers:
-      - image: gcr.io/trainocat-1772526784663/notes-app
+      - image: notes-app
