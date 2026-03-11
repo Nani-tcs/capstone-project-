@@ -85,17 +85,16 @@ gcloud run deploy ${CLOUD_RUN_SERVICE_NAME_DEV} \
     --image="gcr.io/cloudrun/hello" \
     --region=${REGION} \
     --allow-unauthenticated \
-    --project=${PROJECT_ID} \
-    --no-traffic
+    --project=${PROJECT_ID} 
+
 
 sleep 10
 
-gcloud run deploy ${CLOUD_RUN_SERVICE_NAME_PROD} 
+gcloud run deploy ${CLOUD_RUN_SERVICE_NAME_PROD} \
     --image="gcr.io/cloudrun/hello" \
     --region=${REGION} \
     --allow-unauthenticated \
-    --project=${PROJECT_ID} \
-    --no-traffic
+    --project=${PROJECT_ID} 
 
 sleep 10
 
