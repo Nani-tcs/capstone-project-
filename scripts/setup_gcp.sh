@@ -14,6 +14,8 @@ API_ID="notes-api"
 SERVICE_ACCOUNT_NAME="notes-app-cloudbuild"
 FIRESTORE_DATABASE_ID="(default)" # Use '(default)' for the default database
 
+sleep 5
+
 # --- 1. Enable necessary GCP services ---
 echo "Enabling GCP services..."
 gcloud services enable \
@@ -28,11 +30,15 @@ gcloud services enable \
     cloudresourcemanager.googleapis.com \
     --project=${PROJECT_ID}
 
+sleep 10
+
 # --- 2. Create a service account for Cloud Build ---
 echo "Creating service account ${SERVICE_ACCOUNT_NAME}..."
 gcloud iam service-accounts create ${SERVICE_ACCOUNT_NAME} \
     --display-name="Service account for Notes App Cloud Build" \
     --project=${PROJECT_ID}
+
+sleep 10
 
 SERVICE_ACCOUNT_EMAIL="${SERVICE_ACCOUNT_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
 
@@ -42,13 +48,17 @@ gcloud projects add-iam-policy-binding ${PROJECT_ID} \
     --member="serviceAccount:${SERVICE_ACCOUNT_EMAIL}" \
     --role="roles/owner" # For simplicity, granting owner. In production, use more granular roles.
 
+sleep 10
+
 # --- 4. Set up Firestore (if not already set up) ---
 echo "Setting up Firestore in Native mode..."
 # Check if Firestore is already set up in Native mode
 # This command will fail if Firestore is not in Native mode, or not initialized
 # We will just try to create and ignore if it already exists
-gcloud firestore databases create --region=${REGION} --database=${FIRESTORE_DATABASE_ID} || true
+gcloud firestore databases create --location=${REGION} --database=${FIRESTORE_DATABASE_ID} || true
 echo "Firestore setup complete."
+
+sleep 10
 
 # --- 5. Create Cloud Deploy delivery pipeline and targets ---
 echo "Creating Cloud Deploy pipeline and targets..."
@@ -60,8 +70,11 @@ sed -i "s/PROJECT_ID/${PROJECT_ID}/g" k8s-manifests/service-dev.yaml
 sed -i "s/PROJECT_ID/${PROJECT_ID}/g" k8s-manifests/service-prod.yaml
 sed -i "s/PROJECT_ID/${PROJECT_ID}/g" cicd/clouddeploy.yaml
 
+sleep 5
 
 gcloud deploy apply --file=cicd/clouddeploy.yaml --region=${REGION} --project=${PROJECT_ID}
+
+sleep 10
 
 # --- 6. Set up API Gateway ---
 echo "Setting up API Gateway..."
@@ -75,12 +88,16 @@ gcloud run deploy ${CLOUD_RUN_SERVICE_NAME_DEV} \
     --project=${PROJECT_ID} \
     --no-traffic
 
+sleep 10
+
 gcloud run deploy ${CLOUD_RUN_SERVICE_NAME_PROD} 
     --image="gcr.io/cloudrun/hello" \
     --region=${REGION} \
     --allow-unauthenticated \
     --project=${PROJECT_ID} \
     --no-traffic
+
+sleep 10
 
 DEV_SERVICE_URL=$(gcloud run services describe ${CLOUD_RUN_SERVICE_NAME_DEV} --region=${REGION} --project=${PROJECT_ID} --format="value(status.url)")
 PROD_SERVICE_URL=$(gcloud run services describe ${CLOUD_RUN_SERVICE_NAME_PROD} --region=${REGION} --project=${PROJECT_ID} --format="value(status.url)")
@@ -96,6 +113,8 @@ sed -i "s|CLOUD_RUN_SERVICE_URL|${DEV_SERVICE_URL}|g" cicd/api_gateway.yaml
 echo "Creating API: ${API_ID}"
 gcloud api-gateway apis create ${API_ID} --project=${PROJECT_ID}
 
+sleep 10
+
 # Create an API Config
 echo "Creating API Config from cicd/api_gateway.yaml..."
 API_CONFIG_ID="${API_ID}-config-$(date +%Y%m%d%H%M%S)"
@@ -105,6 +124,7 @@ gcloud api-gateway api-configs create ${API_CONFIG_ID} \
     --project=${PROJECT_ID} \
     --backend-auth-service-account=${SERVICE_ACCOUNT_EMAIL} \
     --display-name="Notes App API Config"
+sleep 10
 
 # Deploy the API Gateway
 echo "Deploying API Gateway: ${API_GATEWAY_NAME}..."
@@ -116,6 +136,7 @@ gcloud api-gateway gateways create ${API_GATEWAY_NAME} \
     --display-name="Notes App API Gateway"
 
 echo "API Gateway setup complete. Gateway URL will be available shortly."
+sleep 10
 
 echo "GCP setup script finished successfully!"
 echo "Next steps:"

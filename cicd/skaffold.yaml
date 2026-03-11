@@ -4,7 +4,7 @@ metadata:
   name: notes-app
 build:
   artifacts:
-  - image: gcr.io/PROJECT_ID/notes-app
+  - image: gcr.io/trainocat-1771998243587/notes-app
     context: .
 deploy:
   kubectl:
