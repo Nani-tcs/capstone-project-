@@ -1,0 +1,38 @@
+apiVersion: deploy.cloud.google.com/v1
+kind: DeliveryPipeline
+metadata:
+  name: notes-app-pipeline
+description: notes app delivery pipeline
+serialPipeline:
+  stages:
+  - targetId: dev
+    profiles:
+    - dev
+  - targetId: prod
+    profiles:
+    - prod
+    strategy:
+      standard:
+        verify: false
+        postdeploy:
+          actions: []
+
+---
+
+apiVersion: deploy.cloud.google.com/v1
+kind: Target
+metadata:
+  name: dev
+description: dev environment
+run:
+  location: projects/PROJECT_ID/locations/us-central1
+
+---
+
+apiVersion: deploy.cloud.google.com/v1
+kind: Target
+metadata:
+  name: prod
+description: prod environment
+run:
+  location: projects/PROJECT_ID/locations/us-central1

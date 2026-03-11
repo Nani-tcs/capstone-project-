@@ -1,0 +1,23 @@
+apiVersion: skaffold/v2beta29
+kind: Config
+metadata:
+  name: notes-app
+build:
+  artifacts:
+  - image: gcr.io/PROJECT_ID/notes-app
+    context: .
+deploy:
+  kubectl:
+    manifests:
+    - k8s-manifests/service.yaml
+profiles:
+- name: dev
+  deploy:
+    kubectl:
+      manifests:
+      - k8s-manifests/service-dev.yaml
+- name: prod
+  deploy:
+    kubectl:
+      manifests:
+      - k8s-manifests/service-prod.yaml

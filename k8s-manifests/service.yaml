@@ -1,0 +1,11 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: notes-app
+spec:
+  template:
+    spec:
+      containers:
+      - image: gcr.io/PROJECT_ID/notes-app
+        ports:
+        - containerPort: 8080

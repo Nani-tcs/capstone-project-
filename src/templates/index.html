@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Meeting Notes</title>
+</head>
+<body>
+    <h1>Meeting Notes</h1>
+    <p>Version: {{ version }}</p>
+    <h2>Notes</h2>
+    <ul id="notes">
+    </ul>
+
+    <h2>Create a new note</h2>
+    <form id="create-note-form">
+        <textarea id="note-text" rows="4" cols="50"></textarea>
+        <br>
+        <input type="submit" value="Create Note">
+    </form>
+
+    <script>
+        function getNotes() {
+            fetch("/notes")
+                .then(response => response.json())
+                .then(data => {
+                    const notesList = document.getElementById("notes");
+                    notesList.innerHTML = "";
+                    data.forEach(note => {
+                        const listItem = document.createElement("li");
+                        listItem.textContent = `${note.timestamp}: ${note.note}`;
+                        notesList.appendChild(listItem);
+                    });
+                });
+        }
+
+        document.getElementById("create-note-form").addEventListener("submit", function(event) {
+            event.preventDefault();
+            const noteText = document.getElementById("note-text").value;
+            fetch("/notes", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ "note": noteText })
+            }).then(() => {
+                document.getElementById("note-text").value = "";
+                getNotes();
+            });
+        });
+
+        getNotes();
+    </script>
+</body>
+</html>
