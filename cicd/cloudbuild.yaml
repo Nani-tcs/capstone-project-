@@ -40,4 +40,4 @@ images:
 serviceAccount: notes-app-cloudbuild@trainocat-1773203472185.iam.gserviceaccount.com
 
 options:
-  logging: CLUD_LOGGING_ONLY
+  logging: CLOUD_LOGGING_ONLY
