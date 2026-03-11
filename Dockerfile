@@ -1,20 +1,18 @@
-# Use an official Python runtime as a parent image
-FROM python:3.9-slim
+# Use the official lightweight Python image.
+# https://hub.docker.com/_/python
+FROM python:3.9-slim-buster
 
-# Set the working directory in the container
-WORKDIR /app
+# Allow statements and log messages to immediately appear in the Cloud Run logs
+ENV PYTHONUNBUFFERED True
 
-# Copy the dependencies file to the working directory
-COPY src/requirements.txt .
+# Copy local code to the container image.
+ENV APP_HOME /app
+WORKDIR $APP_HOME
+COPY . ./
 
-# Install any needed packages specified in requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
+# Install production dependencies.
+RUN pip install -r requirements.txt
 
-# Copy the content of the local src directory to the working directory
-COPY src/ .
-
-# Make port 8080 available to the world outside this container
-EXPOSE 8080
-
-# Run main.py when the container launches
-CMD ["gunicorn", "--bind", "0.0.0.0:8080", "main:app"]
+# Run the web service on container startup. Here we use the gunicorn production server.
+# Because Cloud Run sets the PORT environment variable, we don't need to specify it.
+CMD exec gunicorn --bind :$PORT --workers 1 --threads 8 --timeout 0 app:app
