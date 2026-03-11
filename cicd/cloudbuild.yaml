@@ -36,3 +36,8 @@ steps:
 
 images:
 - 'gcr.io/$PROJECT_ID/notes-app:$SHORT_SHA'
+
+serviceAccount: notes-app-cloudbuild@trainocat-1773203472185.iam.gserviceaccount.com
+
+options:
+  logging: CLUD_LOGGING_ONLY
