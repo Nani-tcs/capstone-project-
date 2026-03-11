@@ -94,6 +94,7 @@
 
         <div id="notes-list">
             <h2>Search Notes</h2>
+            <p id="current-datetime" style="text-align: center; margin-bottom: 15px; font-size: 1.1em; color: #8bc34a;"></p>
             <div style="margin-bottom: 15px;">
                 From: <input type="datetime-local" id="start-timestamp">
                 To: <input type="datetime-local" id="end-timestamp">
@@ -115,6 +116,12 @@
             // fetchNotes(); // Removed automatic fetch on load
             const notesUl = document.getElementById('notes-ul');
             notesUl.innerHTML = '<p>Please enter a date range and click Search to view notes.</p>';
+
+            // Display current date and time for reference
+            const currentDatetimeElement = document.getElementById('current-datetime');
+            if (currentDatetimeElement) {
+                currentDatetimeElement.innerText = `Current Date and Time: ${new Date().toLocaleString()}`;
+            }
         });
 
         async function fetchNotes() {
@@ -156,8 +163,8 @@
                     } else {
                         timestamp_display = 'No timestamp';
                     }
-                    const currentTimeDisplay = new Date().toLocaleString(); // Get current date and time
-                    li.innerHTML = `<strong>${timestamp_display}</strong>: ${note.content} <br><span style="font-size: 0.8em; color: #aaa;">Viewed At: ${currentTimeDisplay}</span>`;
+                    // Removed 'Viewed At:' as per user clarification
+                    li.innerHTML = `<strong>${timestamp_display}</strong>: ${note.content}`;
                     notesUl.appendChild(li);
                 });
             } catch (error) {
