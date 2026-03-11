@@ -27,7 +27,7 @@ steps:
   - 'deploy'
   - 'releases'
   - 'create'
-  - '$RELEASE_NAME'
+  - 'release-$SHORT_SHA'
   - '--delivery-pipeline=$DELIVERY_PIPELINE'
   - '--region=$LOCATION'
   - '--source=.'
