@@ -6,7 +6,7 @@ import os
 
 app = Flask(__name__)
 db = firestore.Client()
-VERSION = "1.0.0"
+VERSION = "1.0.2"
 
 @app.route("/")
 def home():
