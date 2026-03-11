@@ -16,30 +16,30 @@ FIRESTORE_DATABASE_ID="(default)" # Use '(default)' for the default database
 
 # --- 1. Enable necessary GCP services ---
 echo "Enabling GCP services..."
-gcloud services enable 
-    artifactregistry.googleapis.com 
-    cloudbuild.googleapis.com 
-    run.googleapis.com 
-    clouddeploy.googleapis.com 
-    apigateway.googleapis.com 
-    servicemanagement.googleapis.com 
-    servicecontrol.googleapis.com 
-    firestore.googleapis.com 
-    cloudresourcemanager.googleapis.com 
+gcloud services enable \
+    artifactregistry.googleapis.com \
+    cloudbuild.googleapis.com \
+    run.googleapis.com \
+    clouddeploy.googleapis.com \
+    apigateway.googleapis.com \
+    servicemanagement.googleapis.com \
+    servicecontrol.googleapis.com \
+    firestore.googleapis.com \
+    cloudresourcemanager.googleapis.com \
     --project=${PROJECT_ID}
 
 # --- 2. Create a service account for Cloud Build ---
 echo "Creating service account ${SERVICE_ACCOUNT_NAME}..."
-gcloud iam service-accounts create ${SERVICE_ACCOUNT_NAME} 
-    --display-name="Service account for Notes App Cloud Build" 
+gcloud iam service-accounts create ${SERVICE_ACCOUNT_NAME} \
+    --display-name="Service account for Notes App Cloud Build" \
     --project=${PROJECT_ID}
 
 SERVICE_ACCOUNT_EMAIL="${SERVICE_ACCOUNT_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
 
 # --- 3. Grant necessary roles to the service account ---
 echo "Granting roles to ${SERVICE_ACCOUNT_EMAIL}..."
-gcloud projects add-iam-policy-binding ${PROJECT_ID} 
-    --member="serviceAccount:${SERVICE_ACCOUNT_EMAIL}" 
+gcloud projects add-iam-policy-binding ${PROJECT_ID} \
+    --member="serviceAccount:${SERVICE_ACCOUNT_EMAIL}" \
     --role="roles/owner" # For simplicity, granting owner. In production, use more granular roles.
 
 # --- 4. Set up Firestore (if not already set up) ---
@@ -68,18 +68,18 @@ echo "Setting up API Gateway..."
 
 # Deploy initial Cloud Run services to get their URLs for API Gateway config
 echo "Deploying dummy Cloud Run services to get URLs for API Gateway..."
-gcloud run deploy ${CLOUD_RUN_SERVICE_NAME_DEV} 
-    --image="gcr.io/cloudrun/hello" 
-    --region=${REGION} 
-    --allow-unauthenticated 
-    --project=${PROJECT_ID} 
+gcloud run deploy ${CLOUD_RUN_SERVICE_NAME_DEV} \
+    --image="gcr.io/cloudrun/hello" \
+    --region=${REGION} \
+    --allow-unauthenticated \
+    --project=${PROJECT_ID} \
     --no-traffic
 
 gcloud run deploy ${CLOUD_RUN_SERVICE_NAME_PROD} 
-    --image="gcr.io/cloudrun/hello" 
-    --region=${REGION} 
-    --allow-unauthenticated 
-    --project=${PROJECT_ID} 
+    --image="gcr.io/cloudrun/hello" \
+    --region=${REGION} \
+    --allow-unauthenticated \
+    --project=${PROJECT_ID} \
     --no-traffic
 
 DEV_SERVICE_URL=$(gcloud run services describe ${CLOUD_RUN_SERVICE_NAME_DEV} --region=${REGION} --project=${PROJECT_ID} --format="value(status.url)")
@@ -99,20 +99,20 @@ gcloud api-gateway apis create ${API_ID} --project=${PROJECT_ID}
 # Create an API Config
 echo "Creating API Config from cicd/api_gateway.yaml..."
 API_CONFIG_ID="${API_ID}-config-$(date +%Y%m%d%H%M%S)"
-gcloud api-gateway api-configs create ${API_CONFIG_ID} 
-    --api=${API_ID} 
-    --openapi-spec=cicd/api_gateway.yaml 
-    --project=${PROJECT_ID} 
-    --backend-auth-service-account=${SERVICE_ACCOUNT_EMAIL} 
+gcloud api-gateway api-configs create ${API_CONFIG_ID} \
+    --api=${API_ID} \
+    --openapi-spec=cicd/api_gateway.yaml \
+    --project=${PROJECT_ID} \
+    --backend-auth-service-account=${SERVICE_ACCOUNT_EMAIL} \
     --display-name="Notes App API Config"
 
 # Deploy the API Gateway
 echo "Deploying API Gateway: ${API_GATEWAY_NAME}..."
-gcloud api-gateway gateways create ${API_GATEWAY_NAME} 
-    --api=${API_ID} 
-    --api-config=${API_CONFIG_ID} 
-    --location=${REGION} 
-    --project=${PROJECT_ID} 
+gcloud api-gateway gateways create ${API_GATEWAY_NAME} \
+    --api=${API_ID} \
+    --api-config=${API_CONFIG_ID} \
+    --location=${REGION} \
+    --project=${PROJECT_ID} \
     --display-name="Notes App API Gateway"
 
 echo "API Gateway setup complete. Gateway URL will be available shortly."
