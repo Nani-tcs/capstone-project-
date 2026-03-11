@@ -6,4 +6,4 @@ spec:
   template:
     spec:
       containers:
-      - image: gcr.io/trainocat-1773203472185/notes-app
+      - image: gcr.io/trainocat-1772526784663/notes-app

@@ -25,7 +25,7 @@ metadata:
   name: dev
 description: dev environment
 run:
-  location: projects/trainocat-1773203472185/locations/us-central1
+  location: projects/trainocat-1772526784663/locations/us-central1
 
 ---
 
@@ -35,4 +35,4 @@ metadata:
   name: prod
 description: prod environment
 run:
-  location: projects/trainocat-1773203472185/locations/us-central1
+  location: projects/trainocat-1772526784663/locations/us-central1
