@@ -1,0 +1,58 @@
+swagger: "2.0"
+info:
+  title: "Notes API"
+  description: "API Gateway for the Notes Application"
+  version: "1.0.0"
+schemes:
+  - https
+produces:
+  - application/json
+paths:
+  /notes:
+    get:
+      summary: "Get all notes"
+      operationId: "getNotes"
+      x-google-backend:
+        address: "CLOUD_RUN_SERVICE_URL/notes" # Placeholder for the actual Cloud Run service URL
+      responses:
+        "200":
+          description: "A list of notes"
+          schema:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                timestamp:
+                  type: string
+                note:
+                  type: string
+    post:
+      summary: "Create a new note"
+      operationId: "createNote"
+      x-google-backend:
+        address: "CLOUD_RUN_SERVICE_URL/notes" # Placeholder for the actual Cloud Run service URL
+      parameters:
+        - name: body
+          in: body
+          required: true
+          schema:
+            type: object
+            properties:
+              note:
+                type: string
+      responses:
+        "201":
+          description: "Note created"
+        "400":
+          description: "Invalid request"
+  /health:
+    get:
+      summary: "Health check"
+      operationId: "healthCheck"
+      x-google-backend:
+        address: "CLOUD_RUN_SERVICE_URL/health" # Placeholder for the actual Cloud Run service URL
+      responses:
+        "200":
+          description: "Health check successful"
