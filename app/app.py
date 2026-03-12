@@ -6,7 +6,7 @@ from datetime import datetime
 app = Flask(__name__)
 
 # Application version (for frontend display)    
-APP_VERSION = "1.0.11"
+APP_VERSION = "1.0.12"
 
 # Initialize Firestore client
 # This will automatically pick up credentials in Cloud Run environment
