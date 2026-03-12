@@ -95,22 +95,22 @@ PROD_SERVICE_URL=$(gcloud run services describe ${CLOUD_RUN_SERVICE_NAME_PROD} -
 echo "Dev Service URL: ${DEV_SERVICE_URL}"
 echo "Prod Service URL: ${PROD_SERVICE_URL}"
 
-# Update API Gateway config with Cloud Run URLs
-# For simplicity, we'll use the DEV_SERVICE_URL for now. In a real scenario, you might want to switch between dev/prod API Gateways
-sed -i "s|CLOUD_RUN_SERVICE_URL|${DEV_SERVICE_URL}|g"  api_gateway.yaml
+# # Update API Gateway config with Cloud Run URLs
+# # For simplicity, we'll use the DEV_SERVICE_URL for now. In a real scenario, you might want to switch between dev/prod API Gateways
+# sed -i "s|CLOUD_RUN_SERVICE_URL|${DEV_SERVICE_URL}|g"  api_gateway.yaml
 
-# Create an API
-echo "Creating API: ${API_ID}"
-gcloud api-gateway apis create ${API_ID} --project=${PROJECT_ID}
+# # Create an API
+# echo "Creating API: ${API_ID}"
+# gcloud api-gateway apis create ${API_ID} --project=${PROJECT_ID}
 
-sleep 10
+# sleep 10
 
 # Create an API Config
 echo "Creating API Config from api_gateway.yaml..."
 API_CONFIG_ID="${API_ID}-config-$(date +%Y%m%d%H%M%S)"
 gcloud api-gateway api-configs create ${API_CONFIG_ID} \
     --api=${API_ID} \
-    --openapi-spec=cicd/api_gateway.yaml \
+    --openapi-spec=api_gateway.yaml \
     --project=${PROJECT_ID} \
     --backend-auth-service-account=${SERVICE_ACCOUNT_EMAIL} \
     --display-name="Notes App API Config"
