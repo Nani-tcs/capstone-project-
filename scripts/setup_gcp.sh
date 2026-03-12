@@ -74,11 +74,11 @@ sleep 10
 echo "Creating Cloud Deploy pipeline and targets..."
 
 # Replace PROJECT_ID placeholders in CI/CD configurations
-sed -i "s/trainocat-1773203472185/${PROJECT_ID}/g" cicd/skaffold.yaml
-sed -i "s/trainocat-1773203472185/${PROJECT_ID}/g" k8s-manifests/service.yaml
-sed -i "s/trainocat-1773203472185/${PROJECT_ID}/g" k8s-manifests/service-dev.yaml
-sed -i "s/trainocat-1773203472185/${PROJECT_ID}/g" k8s-manifests/service-prod.yaml
-sed -i "s/trainocat-1773203472185/${PROJECT_ID}/g" cicd/clouddeploy.yaml
+sed -i "s/PROJECT_ID/${PROJECT_ID}/g" cicd/skaffold.yaml
+sed -i "s/PROJECT_ID/${PROJECT_ID}/g" k8s-manifests/service.yaml
+sed -i "s/PROJECT_ID/${PROJECT_ID}/g" k8s-manifests/service-dev.yaml
+sed -i "s/PROJECT_ID/${PROJECT_ID}/g" k8s-manifests/service-prod.yaml
+sed -i "s/PROJECT_ID/${PROJECT_ID}/g" cicd/clouddeploy.yaml
 check_status
 sleep 5
 
