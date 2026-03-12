@@ -19,7 +19,6 @@ steps:
   - --region=us-central1                 # IMPORTANT: Confirm this is your Cloud Deploy pipeline's region
   - --delivery-pipeline=notes-app-pipeline
   - --images=notes-app=us-central1-docker.pkg.dev/$PROJECT_ID/notes-app-repo/notes-app:$SHORT_SHA # Pass the image
-  - --skaffold-file=cicd/skaffold.yaml
 
 images:
 - us-central1-docker.pkg.dev/$PROJECT_ID/notes-app-repo/notes-app:$SHORT_SHA
