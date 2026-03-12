@@ -6,4 +6,4 @@ spec:
   template:
     spec:
       containers:
-      - image: us-central1-docker.pkg.dev/$PROJECT_ID/notes-app-repo/notes-app
+      - image: notes-app
