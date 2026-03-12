@@ -1,14 +1,14 @@
 steps:
 # Build the container image
 - name: 'gcr.io/cloud-builders/docker'
-  args: ['build', '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/notes-app-repo/notes-app:$SHORT_SHA', '.']
+  args: ['build', '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/notes-app-repo/notes-app:$COMMIT_SHA', '.']
 
 # Push the container image to Container Registry
 - name: 'gcr.io/cloud-builders/docker'
-  args: ['push', 'us-central1-docker.pkg.dev/$PROJECT_ID/notes-app-repo/notes-app:$SHORT_SHA']
+  args: ['push', 'us-central1-docker.pkg.dev/$PROJECT_ID/notes-app-repo/notes-app:$COMMIT_SHA']
 
 images:
-- us-central1-docker.pkg.dev/$PROJECT_ID/notes-app-repo/notes-app:$SHORT_SHA
+- us-central1-docker.pkg.dev/$PROJECT_ID/notes-app-repo/notes-app:$COMMIT_SHA
 
 # Create a Cloud Deploy release
 - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
@@ -17,11 +17,11 @@ images:
   - deploy
   - releases
   - create
-  - 'release-${BRANCH_NAME}-${SHORT_SHA}' # Unique release name
+  - 'release-${BRANCH_NAME}-${COMMIT_SHA}' # Unique release name
   - --project=$PROJECT_ID
   - --region=us-central1                 # IMPORTANT: Confirm this is your Cloud Deploy pipeline's region
   - --delivery-pipeline=notes-app-pipeline
-  - --images=notes-app=us-central1-docker.pkg.dev/$PROJECT_ID/notes-app-repo/notes-app:$SHORT_SHA # Pass the image
+  - --images=notes-app=us-central1-docker.pkg.dev/$PROJECT_ID/notes-app-repo/notes-app:$COMMIT_SHA # Pass the image
 
 options:
   logging: CLOUD_LOGGING_ONLY
