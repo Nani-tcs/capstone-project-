@@ -23,68 +23,67 @@ API_ID="notes-api"
 SERVICE_ACCOUNT_NAME="notes-app-cloudbuild"
 FIRESTORE_DATABASE_ID="(default)" # Use '(default)' for the default database
 check_status
-sleep 5
+# sleep 5
 
 
-# --- 1. Enable necessary GCP services ---
-echo "Enabling GCP services..."
-gcloud services enable \
-    artifactregistry.googleapis.com \
-    cloudbuild.googleapis.com \
-    run.googleapis.com \
-    clouddeploy.googleapis.com \
-    apigateway.googleapis.com \
-    servicemanagement.googleapis.com \
-    servicecontrol.googleapis.com \
-    firestore.googleapis.com \
-    cloudresourcemanager.googleapis.com \
-    --project=${PROJECT_ID}
-check_status
-sleep 10
+# # --- 1. Enable necessary GCP services ---
+# echo "Enabling GCP services..."
+# gcloud services enable \
+#     artifactregistry.googleapis.com \
+#     cloudbuild.googleapis.com \
+#     run.googleapis.com \
+#     clouddeploy.googleapis.com \
+#     apigateway.googleapis.com \
+#     servicemanagement.googleapis.com \
+#     servicecontrol.googleapis.com \
+#     firestore.googleapis.com \
+#     cloudresourcemanager.googleapis.com \
+#     --project=${PROJECT_ID}
+# check_status
+# sleep 10
 
-# --- 2. Create a service account for Cloud Build ---
-echo "Creating service account ${SERVICE_ACCOUNT_NAME}..."
-gcloud iam service-accounts create ${SERVICE_ACCOUNT_NAME} \
-    --display-name="Service account for Notes App Cloud Build" \
-    --project=${PROJECT_ID}
-check_status
-sleep 10
+# # --- 2. Create a service account for Cloud Build ---
+# echo "Creating service account ${SERVICE_ACCOUNT_NAME}..."
+# gcloud iam service-accounts create ${SERVICE_ACCOUNT_NAME} \
+#     --display-name="Service account for Notes App Cloud Build" \
+#     --project=${PROJECT_ID}
+# check_status
+# sleep 10
 
 SERVICE_ACCOUNT_EMAIL="${SERVICE_ACCOUNT_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
 
-# --- 3. Grant necessary roles to the service account ---
-echo "Granting roles to ${SERVICE_ACCOUNT_EMAIL}..."
-gcloud projects add-iam-policy-binding ${PROJECT_ID} \
-    --member="serviceAccount:${SERVICE_ACCOUNT_EMAIL}" \
-    --role="roles/owner" # For simplicity, granting owner. In production, use more granular roles.
-check_status
-sleep 10
+# # --- 3. Grant necessary roles to the service account ---
+# echo "Granting roles to ${SERVICE_ACCOUNT_EMAIL}..."
+# gcloud projects add-iam-policy-binding ${PROJECT_ID} \
+#     --member="serviceAccount:${SERVICE_ACCOUNT_EMAIL}" \
+#     --role="roles/owner" # For simplicity, granting owner. In production, use more granular roles.
+# check_status
+# sleep 10
 
-# --- 4. Set up Firestore (if not already set up) ---
-echo "Setting up Firestore in Native mode..."
-# Check if Firestore is already set up in Native mode
-# This command will fail if Firestore is not in Native mode, or not initialized
-# We will just try to create and ignore if it already exists
-gcloud firestore databases create --location=${REGION} --database=${FIRESTORE_DATABASE_ID} || true
-echo "Firestore setup complete."
-check_status
-sleep 10
+# # --- 4. Set up Firestore (if not already set up) ---
+# echo "Setting up Firestore in Native mode..."
+# # Check if Firestore is already set up in Native mode
+# # This command will fail if Firestore is not in Native mode, or not initialized
+# # We will just try to create and ignore if it already exists
+# gcloud firestore databases create --location=${REGION} --database=${FIRESTORE_DATABASE_ID} || true
+# echo "Firestore setup complete."
+# check_status
+# sleep 10
 
-# --- 5. Create Cloud Deploy delivery pipeline and targets ---
-echo "Creating Cloud Deploy pipeline and targets..."
+# # --- 5. Create Cloud Deploy delivery pipeline and targets ---
+# echo "Creating Cloud Deploy pipeline and targets..."
 
-# Replace PROJECT_ID placeholders in CI/CD configurations
-sed -i "s/PROJECT_ID/${PROJECT_ID}/g" cicd/skaffold.yaml
-sed -i "s/PROJECT_ID/${PROJECT_ID}/g" k8s-manifests/service.yaml
-sed -i "s/PROJECT_ID/${PROJECT_ID}/g" k8s-manifests/service-dev.yaml
-sed -i "s/PROJECT_ID/${PROJECT_ID}/g" k8s-manifests/service-prod.yaml
-sed -i "s/PROJECT_ID/${PROJECT_ID}/g" cicd/clouddeploy.yaml
-check_status
-sleep 5
+# # Replace PROJECT_ID placeholders in CI/CD configurations
+# sed -i "s/trainocat-1772526784663/${PROJECT_ID}/g" cicd/skaffold.yaml
+# sed -i "s/trainocat-1772526784663/${PROJECT_ID}/g" cicd/dev.yaml
+# sed -i "s/trainocat-1772526784663/${PROJECT_ID}/g" cicd/prod.yaml
+# sed -i "s/trainocat-1772526784663/${PROJECT_ID}/g" cicd/clouddeploy.yaml
+# check_status
+# sleep 5
 
-gcloud deploy apply --file=cicd/clouddeploy.yaml --region=${REGION} --project=${PROJECT_ID}
-check_status
-sleep 10
+# gcloud deploy apply --filed=cicd/clouddeploy.yaml --region=${REGION} --project=${PROJECT_ID}
+# check_status
+# sleep 10
 
 # --- 6. Set up API Gateway ---
 echo "Setting up API Gateway..."
