@@ -5,7 +5,7 @@ from datetime import datetime
 # Initialize Flask app
 app = Flask(__name__)
 
-# Application version (for frontend display)
+# Application version (for frontend display)    
 APP_VERSION = "1.0.5"
 
 # Initialize Firestore client
