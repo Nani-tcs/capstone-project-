@@ -6,24 +6,41 @@
     <title>Meeting Notes App</title>
     <style>
         body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-            background-color: #1a1a1a; /* Dark background */
-            color: #e0e0e0; /* Light text for contrast */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #007bff; /* Solid Blue Background */
+            color: white; /* White text for contrast on blue background */
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-attachment: fixed;
+            overflow-y: auto;
         }
         .container {
+            width: 100%;
             max-width: 800px;
-            margin: auto;
-            background: #2a2a2a; /* Slightly lighter dark background for container */
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.5); /* Darker shadow */
+            padding: 30px;
+            border-radius: 12px; /* More rounded corners */
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2); /* Softer shadow for light container */
+            border: 1px solid rgba(0, 123, 255, 0.2); /* Subtle light blue border */
+            /* GenAI-inspired pattern for container background */
+            background: 
+                linear-gradient(0deg, rgba(0,123,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,123,255,0.02) 1px, transparent 1px),
+                linear-gradient(45deg, rgba(0,123,255,0.01) 1px, transparent 1px),
+                linear-gradient(-45deg, rgba(0,123,255,0.01) 1px, transparent 1px),
+                rgba(255, 255, 255, 0.9); /* Semi-transparent white background as the last layer */
+            background-size: 20px 20px; /* Size of the grid cells */
+            background-position: 0 0, 0 0, 0 0, 0 0; /* Align patterns */
         }
         h1 {
-            color: #4CAF50; /* Greenish accent for headings */
+            color: #0056b3; /* Prominent blue for headings */
+            text-align: center;
         }
         h2 {
-            color: #4CAF50; /* Greenish accent for subheadings */
+            color: #0056b3; /* Prominent blue for subheadings */
         }
         #notes-list {
             margin-top: 20px;
@@ -31,51 +48,54 @@
             padding-top: 20px;
         }
         .note-item {
-            background: #3a3a3a; /* Darker background for individual notes */
-            color: #e0e0e0;
+            background: #f8f9fa; /* Very light background for individual notes */
+            color: #495057; /* Darker text for contrast */
             margin-bottom: 10px;
             padding: 10px;
             border-radius: 5px;
+            border: 1px solid rgba(0, 123, 255, 0.1); /* Subtle light blue border */
         }
         textarea {
             width: 100%;
             padding: 10px;
             margin-bottom: 10px;
             border-radius: 4px;
-            border: 1px solid #555; /* Lighter border for inputs */
+            border: 1px solid #007bff; /* Blue border */
             box-sizing: border-box;
-            background-color: #3a3a3a; /* Dark background for textarea */
-            color: #e0e0e0; /* Light text for textarea */
+            background-color: #ffffff; /* White background for textarea */
+            color: #333; /* Dark text */
         }
         input[type="datetime-local"] {
-            background-color: #3a3a3a; /* Dark background for date inputs */
-            color: #e0e0e0; /* Light text for date inputs */
-            border: 1px solid #555;
+            background-color: #ffffff; /* White background for date inputs */
+            color: #333; /* Dark text */
+            border: 1px solid #007bff; /* Blue border */
             border-radius: 4px;
             padding: 8px;
         }
         button {
-            background-color: #4CAF50; /* Greenish button */
+            background-color: #007bff; /* Blue button */
             color: white;
             padding: 10px 15px;
             border: none;
             border-radius: 4px;
             cursor: pointer;
             font-size: 16px;
+            transition: background-color 0.3s ease;
         }
         button:hover {
-            background-color: #66BB6A; /* Lighter green on hover */
+            background-color: #0056b3; /* Darker blue on hover */
         }
         .version {
             margin-top: 20px;
             text-align: right;
             font-size: 0.8em;
-            color: #999;
+            color: #6c757d; /* Muted gray for version text */
+            font-weight: bold;
         }
         select {
-            background-color: #3a3a3a;
-            color: #e0e0e0;
-            border: 1px solid #555;
+            background-color: #ffffff; /* White background for select */
+            color: #333; /* Dark text */
+            border: 1px solid #007bff; /* Blue border */
             border-radius: 4px;
             padding: 8px;
         }
@@ -94,11 +114,11 @@
 
         <div id="notes-list">
             <h2>Search Notes</h2>
-            <p id="current-datetime" style="text-align: center; margin-bottom: 15px; font-size: 1.1em; color: #8bc34a;"></p>
+            <p id="current-datetime" style="text-align: center; margin-bottom: 15px; font-size: 1.1em; color: #0056b3;"></p>
             <div style="margin-bottom: 15px;">
                 From: <input type="datetime-local" id="start-timestamp">
                 To: <input type="datetime-local" id="end-timestamp">
-                <button onclick="fetchNotes()">Search</button>
+                <button onclick="fetchNotes(true)">Search</button>
             </div>
             <ul id="notes-ul">
                 <!-- Notes will be loaded here -->
@@ -124,7 +144,7 @@
             }
         });
 
-        async function fetchNotes() {
+        async function fetchNotes(isUserInitiated = false) {
             try {
                 const sortOrder = 'desc'; 
                 const startTimestamp = document.getElementById('start-timestamp').value;
@@ -132,7 +152,9 @@
                 const notesUl = document.getElementById('notes-ul');
 
                 if (!startTimestamp || !endTimestamp) {
-                    notesUl.innerHTML = '<p style="color: red;">Please provide both a start and end date/time to search for notes.</p>';
+                    if (isUserInitiated) {
+                        notesUl.innerHTML = '<p style="color: red;">Please provide both a start and end date/time to search for notes.</p>';
+                    }
                     return; // Do not proceed with fetching if dates are not provided
                 }
 

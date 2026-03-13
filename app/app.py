@@ -45,13 +45,21 @@ def get_notes():
     # Apply date/time filtering
     try:
         if start_timestamp_str:
-            start_dt = datetime.fromisoformat(start_timestamp_str)
+            try:
+                start_dt = datetime.fromisoformat(start_timestamp_str)
+            except ValueError:
+                # Try parsing without seconds, common for datetime-local
+                start_dt = datetime.strptime(start_timestamp_str, '%Y-%m-%dT%H:%M')
             query = query.where('timestamp', '>=', start_dt)
         if end_timestamp_str:
-            end_dt = datetime.fromisoformat(end_timestamp_str)
+            try:
+                end_dt = datetime.fromisoformat(end_timestamp_str)
+            except ValueError:
+                # Try parsing without seconds, common for datetime-local
+                end_dt = datetime.strptime(end_timestamp_str, '%Y-%m-%dT%H:%M')
             query = query.where('timestamp', '<=', end_dt)
     except ValueError:
-        return jsonify({"error": "Invalid timestamp format. Use ISO format (YYYY-MM-DDTHH:MM:SS)."}), 400
+        return jsonify({"error": "Invalid timestamp format. Use YYYY-MM-DDTHH:MM or ISO format."}), 400
 
     # Apply sorting
     # Firestore requires an index for queries with range filters on one field and order by on another.
