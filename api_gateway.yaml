@@ -13,7 +13,7 @@ paths:
       summary: "Get all notes"
       operationId: "getNotes"
       x-google-backend:
-        address: "https://notes-app-dev-am5sa5n5aq-uc.a.run.app/notes" # Placeholder for the actual Cloud Run service URL
+        address: "https://notes-app-prod-46337234359.us-central1.run.app/notes" # Placeholder for the actual Cloud Run service URL
       responses:
         "200":
           description: "A list of notes"
@@ -32,7 +32,7 @@ paths:
       summary: "Create a new note"
       operationId: "createNote"
       x-google-backend:
-        address: "https://notes-app-dev-am5sa5n5aq-uc.a.run.app/notes" # Placeholder for the actual Cloud Run service URL
+        address: "https://notes-app-prod-46337234359.us-central1.run.app/notes" # Placeholder for the actual Cloud Run service URL
       parameters:
         - name: body
           in: body
@@ -52,7 +52,7 @@ paths:
       summary: "Health check"
       operationId: "healthCheck"
       x-google-backend:
-        address: "https://notes-app-dev-am5sa5n5aq-uc.a.run.app/health" # Placeholder for the actual Cloud Run service URL
+        address: "https://notes-app-prod-46337234359.us-central1.run.app/health" # Placeholder for the actual Cloud Run service URL
       responses:
         "200":
           description: "Health check successful"

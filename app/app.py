@@ -96,14 +96,14 @@ def create_note():
         return jsonify({"error": "Firestore not initialized"}), 500
 
     data = request.get_json()
-    if not data or 'content' not in data:
+    if not data or 'note' not in data:
         return jsonify({"error": "Note content is required"}), 400
 
     try:
-        note_content = data['content']
+        note_content = data['note']
         timestamp = datetime.now()
         note_data = {
-            "content": note_content,
+            "note": note_content,
             "timestamp": timestamp
         }
         
